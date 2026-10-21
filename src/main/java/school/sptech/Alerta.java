@@ -17,19 +17,19 @@ public class Alerta {
         this.alertaBD = alertaBD;
     }
 
-    public void alertar(int idInstancia, int idComponente, Double leitura, String nome, Double limite, String unidade){
+    public void alertar(String idInstancia, String idComponente, Double leitura, String nome, Double limite, String unidade) {
         LocalDateTime dataHora = LocalDateTime.now();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
         String dataFormatada = dataHora.format(formatter);
-        Double porcentagem  = ((leitura - limite) * 100.0) / limite;
+        Double porcentagem = ((leitura - limite) * 100.0) / limite;
         String indicador = "acima";
-        if(porcentagem < 0){
+        if (porcentagem < 0) {
             indicador = "abaixo";
             porcentagem *= -1;
         }
 
         int prioridade;
-        if (porcentagem >= 20){
+        if (porcentagem >= 20) {
             prioridade = 3; // alta
         } else if (porcentagem >= 10) {
             prioridade = 2; // media
@@ -68,12 +68,12 @@ public class Alerta {
         }
     }
 
-    public void validar(int idInstancia, List<Integer> idsComponente, ArrayList<Integer> componentes,
-                         ArrayList<String> unidades, ArrayList<Double> limitesMax, ArrayList<Double> limitesMin,
-                         ArrayList<Double> leituras, ArrayList<String> nomesComp){
+    public void validar(String idInstancia, List<String> idsComponente, ArrayList<Integer> componentes,
+                        ArrayList<String> unidades, ArrayList<Double> limitesMax, ArrayList<Double> limitesMin,
+                        ArrayList<Double> leituras, ArrayList<String> nomesComp) {
         List<Integer> indices = new ArrayList<>();
         for (int i = 0; i < componentes.size(); i++) {
-            if(componentes.get(i).equals(1)){
+            if (componentes.get(i).equals(1)) {
                 indices.add(i);
             }
         }
@@ -84,18 +84,18 @@ public class Alerta {
             if (leitura == null) continue;
             String nomeComp = nomesComp.get(indices.get(i));
             String unidade = unidades.get(indices.get(i));
-            Integer idComponente = idsComponente.get(indices.get(i));
+            String idComponente = idsComponente.get(indices.get(i));
 
             if (limiteMin == null) {
-                if(limiteMax != null && leitura > limiteMax){
+                if (limiteMax != null && leitura > limiteMax) {
                     alertar(idInstancia, idComponente, leitura, nomeComp, limiteMax, unidade);
                 }
             } else if (limiteMax == null) {
-                if(leitura < limiteMin){
+                if (leitura < limiteMin) {
                     alertar(idInstancia, idComponente, leitura, nomeComp, limiteMin, unidade);
                 }
             } else {
-                if(leitura < limiteMin){
+                if (leitura < limiteMin) {
                     alertar(idInstancia, idComponente, leitura, nomeComp, limiteMin, unidade);
                 } else if (leitura > limiteMax) {
                     alertar(idInstancia, idComponente, leitura, nomeComp, limiteMax, unidade);

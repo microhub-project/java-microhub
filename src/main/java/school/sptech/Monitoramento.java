@@ -13,7 +13,7 @@ public class Monitoramento {
         this.alerta = alerta;
     }
 
-    public void executarCiclo(int idInstancia, Map<String, Double> leituraPorComponente) {
+    public void executarCiclo(String idInstancia, Map<String, Double> leituraPorComponente) {
         Configs.ConfigInstancia config = configs.buscarConfiguracao(idInstancia);
 
         ArrayList<Double> leituras = new ArrayList<>();
