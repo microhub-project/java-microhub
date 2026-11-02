@@ -23,6 +23,16 @@ public class Configs {
         public List<Double> limitesMin = new ArrayList<>();
     }
 
+    public static class InfoInstancia {
+        public String idInstancia;
+        public String enderecoMac;
+
+        public InfoInstancia(String idInstancia, String enderecoMac) {
+            this.idInstancia = idInstancia;
+            this.enderecoMac = enderecoMac;
+        }
+    }
+
     public ConfigInstancia buscarConfiguracao(String idInstancia) {
         String sql = """
                 select BIN_TO_UUID(itc.componente_uuid) as componente_id, itc.monitorado, itc.limite_maximo, itc.limite_minimo,
@@ -51,6 +61,22 @@ public class Configs {
         }, idInstancia);
 
         return config;
+    }
+
+    public List<InfoInstancia> buscarInstanciasDaEmpresa(String nomeEmpresa) {
+        String sql = """
+                select BIN_TO_UUID(i.uuid) as uuid_instancia, i.endereco_mac
+                from instancia i
+                join microsservico mc on i.microsservico_uuid = mc.uuid
+                join empresa e on mc.empresa_uuid = e.uuid
+                where e.nome_fantasia = ?
+                  and i.deletado_em is null
+                """;
+
+        return jdbcTemplate.query(sql, (rs, rowNum) -> new InfoInstancia(
+                rs.getString("uuid_instancia"),
+                rs.getString("endereco_mac")
+        ), nomeEmpresa);
     }
 
     public String buscarIdInstanciaPorMac(String enderecoMac) {

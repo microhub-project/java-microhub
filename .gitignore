@@ -40,3 +40,7 @@ build/
 
 ### Credenciais Jira ###
 src/main/java/school/sptech/Jira.java
+
+### Logs ###
+alertas.log
+

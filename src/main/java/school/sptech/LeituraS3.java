@@ -22,11 +22,8 @@ public class LeituraS3 {
         this.nomeBucket = nomeBucket;
     }
 
-    public Map<String, Double> buscarLeiturasDaInstancia(String nomeArquivo, String enderecoMac, Configs.ConfigInstancia configInstancia) {
-        Map<String, Double> leituras = new HashMap<>();
-
+    public JSONObject baixarJsonDoS3(String nomeArquivo) {
         try {
-            // Busca o arquivo no S3
             GetObjectRequest getObjectRequest = GetObjectRequest.builder()
                     .bucket(nomeBucket)
                     .key(nomeArquivo)
@@ -36,10 +33,21 @@ public class LeituraS3 {
             String conteudoJson = new BufferedReader(new InputStreamReader(objectContent))
                     .lines().collect(Collectors.joining("\n"));
 
-            // Converte o texto para JSON
-            JSONObject jsonCompleto = new JSONObject(conteudoJson);
+            return new JSONObject(conteudoJson);
+        } catch (Exception e) {
+            System.err.println("Erro ao fazer download do arquivo S3 (" + nomeArquivo + "): " + e.getMessage());
+            return null;
+        }
+    }
 
-            // Entra na chave "instancias" e depois busca pelo MAC específico
+    public Map<String, Double> extrairLeiturasDaInstancia(JSONObject jsonCompleto, String enderecoMac, Configs.ConfigInstancia configInstancia) {
+        Map<String, Double> leituras = new HashMap<>();
+
+        try {
+            if (jsonCompleto == null || !jsonCompleto.has("instancias")) {
+                return leituras;
+            }
+
             JSONObject instancias = jsonCompleto.getJSONObject("instancias");
 
             if (instancias.has(enderecoMac)) {
@@ -47,10 +55,10 @@ public class LeituraS3 {
 
                 for (int i = 0; i < configInstancia.componentes.size(); i++) {
 
-                    if(configInstancia.componentes.get(i).equals(1)) {
+                    if (configInstancia.componentes.get(i).equals(1)) {
                         String nomeTecnico = configInstancia.nomesTecnicos.get(i);
 
-                        if(dadosDaInstancia.has(nomeTecnico)) {
+                        if (dadosDaInstancia.has(nomeTecnico)) {
                             leituras.put(nomeTecnico, dadosDaInstancia.getDouble(nomeTecnico));
                         }
                     }
@@ -62,7 +70,7 @@ public class LeituraS3 {
             }
 
         } catch (Exception e) {
-            System.err.println("Erro ao ler ou processar o JSON do S3: " + e.getMessage());
+            System.err.println("Erro ao processar o JSON para o MAC  " + enderecoMac + ": " + e.getMessage());
         }
 
         return leituras;
