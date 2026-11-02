@@ -41,8 +41,8 @@ public class Main {
             try {
                 System.out.println("\nIniciando ciclo de verificação...");
 
-                // Vai no S3 e pega as métricas
-                Map<String, Double> leituras = leituraS3.buscarLeiturasDaInstancia(nomeArquivo, enderecoMac);
+                Configs.ConfigInstancia configuracao = configs.buscarConfiguracao(idInstancia);
+                Map<String, Double> leituras = leituraS3.buscarLeiturasDaInstancia(nomeArquivo, enderecoMac, configuracao);
 
                 // Se conseguiu ler dados, manda para o monitoramento
                 if (!leituras.isEmpty()) {

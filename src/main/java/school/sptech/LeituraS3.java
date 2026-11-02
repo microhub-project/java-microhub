@@ -22,7 +22,7 @@ public class LeituraS3 {
         this.nomeBucket = nomeBucket;
     }
 
-    public Map<String, Double> buscarLeiturasDaInstancia(String nomeArquivo, String enderecoMac) {
+    public Map<String, Double> buscarLeiturasDaInstancia(String nomeArquivo, String enderecoMac, Configs.ConfigInstancia configInstancia) {
         Map<String, Double> leituras = new HashMap<>();
 
         try {
@@ -45,10 +45,16 @@ public class LeituraS3 {
             if (instancias.has(enderecoMac)) {
                 JSONObject dadosDaInstancia = instancias.getJSONObject(enderecoMac);
 
-                // Extrai os valores e coloca no formato esperado
-                leituras.put("cpu_percent", dadosDaInstancia.getDouble("cpu_percent"));
-                leituras.put("ram_percent", dadosDaInstancia.getDouble("ram_percent"));
-                leituras.put("disk", dadosDaInstancia.getDouble("disk"));
+                for (int i = 0; i < configInstancia.componentes.size(); i++) {
+
+                    if(configInstancia.componentes.get(i).equals(1)) {
+                        String nomeTecnico = configInstancia.nomesTecnicos.get(i);
+
+                        if(dadosDaInstancia.has(nomeTecnico)) {
+                            leituras.put(nomeTecnico, dadosDaInstancia.getDouble(nomeTecnico));
+                        }
+                    }
+                }
 
                 System.out.println("Leituras capturadas para o MAC " + enderecoMac + ": " + leituras);
             } else {

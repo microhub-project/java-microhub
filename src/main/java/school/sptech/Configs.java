@@ -17,6 +17,7 @@ public class Configs {
         public List<String> idsComponente = new ArrayList<>();
         public List<Integer> componentes = new ArrayList<>(); // 1 = monitorado, 0 = não
         public List<String> nomesComp = new ArrayList<>();
+        public List<String> nomesTecnicos = new ArrayList<>();
         public List<String> unidades = new ArrayList<>();
         public List<Double> limitesMax = new ArrayList<>();
         public List<Double> limitesMin = new ArrayList<>();
@@ -25,7 +26,7 @@ public class Configs {
     public ConfigInstancia buscarConfiguracao(String idInstancia) {
         String sql = """
                 select BIN_TO_UUID(itc.componente_uuid) as componente_id, itc.monitorado, itc.limite_maximo, itc.limite_minimo,
-                       c.nome, c.unidade_medida
+                       c.nome, c.nome_tecnico, c.unidade_medida
                 from instancia_tem_componente itc
                 join componente c on c.uuid = itc.componente_uuid
                 where itc.instancia_uuid = UUID_TO_BIN(?)
@@ -39,6 +40,7 @@ public class Configs {
             config.idsComponente.add(rs.getString("componente_id"));
             config.componentes.add(rs.getBoolean("monitorado") ? 1 : 0);
             config.nomesComp.add(rs.getString("nome"));
+            config.nomesTecnicos.add(rs.getString("nome_tecnico"));
             config.unidades.add(rs.getString("unidade_medida"));
 
             double limiteMax = rs.getDouble("limite_maximo");

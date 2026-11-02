@@ -17,8 +17,8 @@ public class Monitoramento {
         Configs.ConfigInstancia config = configs.buscarConfiguracao(idInstancia);
 
         ArrayList<Double> leituras = new ArrayList<>();
-        for (String nomeComp : config.nomesComp) {
-            leituras.add(leituraPorComponente.get(nomeComp));
+        for (String nomeTecnico : config.nomesTecnicos) {
+            leituras.add(leituraPorComponente.get(nomeTecnico));
         }
 
         alerta.validar(
