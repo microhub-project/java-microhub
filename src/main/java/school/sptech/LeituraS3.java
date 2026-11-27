@@ -1,5 +1,6 @@
 package school.sptech;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 import software.amazon.awssdk.core.sync.ResponseTransformer;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -48,11 +49,20 @@ public class LeituraS3 {
                 return leituras;
             }
 
-            JSONObject instancias = jsonCompleto.getJSONObject("instancias");
+            JSONArray instancias = jsonCompleto.getJSONArray("instancias");
+            JSONObject dadosDaInstancia = null;
 
-            if (instancias.has(enderecoMac)) {
-                JSONObject dadosDaInstancia = instancias.getJSONObject(enderecoMac);
+            for (int j = 0; j < instancias.length(); j++) {
+                JSONObject item = instancias.getJSONObject(j);
+                String macDoItem = item.optString("mac_address", "");
 
+                if (macDoItem.equalsIgnoreCase(enderecoMac)) {
+                    dadosDaInstancia = item;
+                    break;
+                }
+            }
+
+            if (dadosDaInstancia != null) {
                 for (int i = 0; i < configInstancia.componentes.size(); i++) {
 
                     if (configInstancia.componentes.get(i).equals(1)) {
