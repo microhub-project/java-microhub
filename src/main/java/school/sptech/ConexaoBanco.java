@@ -10,11 +10,9 @@ public class ConexaoBanco {
 
     public ConexaoBanco() {
         BasicDataSource basicDataSource = new BasicDataSource();
-        basicDataSource.setUrl(
-                "jdbc:mysql://localhost:3306/microhub"
-        );
-        basicDataSource.setUsername("rest_api_user");
-        basicDataSource.setPassword("senha_aqui");
+        basicDataSource.setUrl(Ambiente.obrigatoria("DB_URL"));
+        basicDataSource.setUsername(Ambiente.obrigatoria("DB_USER"));
+        basicDataSource.setPassword(Ambiente.obrigatoria("DB_PASSWORD"));
 
         this.basicDataSource = basicDataSource;
         this.jdbcTemplate = new JdbcTemplate(basicDataSource);

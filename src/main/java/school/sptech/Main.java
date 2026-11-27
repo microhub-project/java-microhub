@@ -29,7 +29,7 @@ public class Main {
 
         S3Provider s3Provider = new S3Provider();
         S3Client s3Client = s3Provider.getS3Client();
-        String nomeBucket = "microhub-project-bucket-teste";
+        String nomeBucket = Ambiente.obrigatoria("S3_BUCKET");
 
         String nomeFormatado = nomeEmpresa.toLowerCase().replace(" ", "_");
         String nomeArquivo = "03-client-gold/" + nomeFormatado + ".json";

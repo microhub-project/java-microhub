@@ -44,3 +44,6 @@ src/main/java/school/sptech/Jira.java
 ### Logs ###
 alertas.log
 
+
+### Credenciais (.env) ###
+.env
